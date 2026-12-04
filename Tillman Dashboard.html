@@ -297,30 +297,10 @@ th:hover{background:var(--navy-2)}
     </div>
     <button class="abtn" id="btnRefresh" title="Reload the latest workbook from the server">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh</button>
-    <div class="menu">
-      <button class="abtn" id="btnMenu" aria-haspopup="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>Data</button>
-      <div class="menu-pop" id="menuPop">
-        <div class="mh">Data</div>
-        <label class="mi" for="fileInput">Import Excel / CSV…</label>
-        <input type="file" id="fileInput" accept=".csv,.txt,.tsv,.xlsx,.xls" hidden>
-        <button id="btnExport">Export filtered view (CSV)</button>
-        <button id="btnPrint">Print / Save as PDF</button>
-        <hr>
-        <div class="mh">Auto-refresh</div>
-        <div style="padding:0 10px">
-          <select id="autoRefreshSelect">
-            <option value="0">Manual only</option>
-            <option value="300">Every 5 minutes</option>
-            <option value="900">Every 15 minutes</option>
-            <option value="1800">Every 30 minutes</option>
-            <option value="3600">Every hour</option>
-          </select>
-        </div>
-        <div class="sub" id="autoRefreshStatus"></div>
-        <hr>
-        <button id="btnClear" style="color:var(--red)">Clear cached data</button>
-      </div>
+    <button class="abtn" id="btnExport" title="Download the filtered projects as a CSV file">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Export</button>
+    <button class="abtn solid" id="btnPrint" title="Print or save as PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>Print</button>
     </div>
   </div>
 </header>
@@ -432,7 +412,6 @@ th:hover{background:var(--navy-2)}
   </footer>
 </main>
 <div class="toast" id="toast"></div>
-<div class="drop" id="drop">Drop the Tillman Project Summary (.xlsx or .csv) to load it</div>
 
 <script>
 /* =====================================================================
@@ -562,7 +541,7 @@ function parseWorkbook(wb) {
   return all;
 }
 async function loadFromServer() {
-  if (location.protocol === 'file:') throw new Error('Opened from a local file — use Data › Import to load the workbook.');
+  if (location.protocol === 'file:') throw new Error('Open the dashboard from its web address to load project data.');
   let lastErr;
   for (const url of CONFIG.dataFiles) {
     try {
@@ -933,7 +912,7 @@ function renderRegister(all = false) {
   const slice = all ? rows : rows.slice((UI.page - 1) * UI.pageSize, UI.page * UI.pageSize);
   $('#tbl thead').innerHTML = '<tr>' + cols.map(c => `<th data-k="${c.key}" class="${c.n ? 'r' : ''} ${c.m ? 'hide-m' : ''}">${c.label}${UI.sort.key === c.key ? `<span class="arrow">${UI.sort.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr>';
   $('#tbl tbody').innerHTML = slice.length ? slice.map(r => '<tr>' + cols.map(c => cell(c, r)).join('') + '</tr>').join('')
-    : `<tr><td colspan="${cols.length}" class="empty">${DATA.length ? 'No projects match the current filters.' : 'No data loaded. Use Refresh, or Data › Import to load the Tillman workbook.'}</td></tr>`;
+    : `<tr><td colspan="${cols.length}" class="empty">${DATA.length ? 'No projects match the current filters.' : 'No data loaded. Use Refresh to load the latest project data.'}</td></tr>`;
   const ft = sum(rows, r => r.footage), dn = sum(rows, r => r.done);
   $('#tbl tfoot').innerHTML = rows.length ? '<tr class="total">' + cols.map((c, i) => {
     if (i === 0) return `<td class="nw">Total (${fmtInt(rows.length)})</td>`;
@@ -989,26 +968,6 @@ async function refreshData(silent) {
     if (!silent) showAlert('Could not load the data file: ' + e.message + (DATA.length ? ' Showing cached data.' : ''), DATA.length ? 'warn' : 'err');
   } finally { btn.disabled = false; btn.classList.remove('loading'); }
 }
-async function importFile(file) {
-  if (!file) return;
-  try {
-    const name = file.name.toLowerCase();
-    const wb = /\.(csv|tsv|txt)$/.test(name) ? XLSX.read(await file.text(), { type: 'string', raw: true }) : XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
-    DATA = parseWorkbook(wb);
-    const meta = { source: file.name, modified: new Date().toISOString() }; persist(meta);
-    buildFilterOptions(); applyFilters(); updateSync(meta);
-    showAlert(`Imported ${fmtInt(DATA.length)} projects from ${file.name}.`, 'ok', 3500);
-  } catch (e) { showAlert('Import failed: ' + e.message, 'err'); }
-}
-function setAutoRefresh(sec) {
-  UI.refresh = sec; saveUI();
-  clearInterval(refreshTimer); clearInterval(countdownTimer);
-  const st = $('#autoRefreshStatus');
-  if (!sec) { st.textContent = 'Data loads when the page opens or on Refresh.'; return; }
-  let left = sec;
-  refreshTimer = setInterval(() => { left = sec; refreshData(true); }, sec * 1000);
-  countdownTimer = setInterval(() => { left = Math.max(0, left - 1); const m = Math.floor(left / 60), s = left % 60; st.textContent = `Next refresh in ${m ? m + 'm ' : ''}${s}s`; }, 1000);
-}
 
 /* ---------- tabs / events ---------- */
 const TITLES = { overview: 'Executive Overview', schedule: 'Schedule & Risk', resources: 'Supervisors & Vendors', register: 'Project Register' };
@@ -1029,30 +988,12 @@ function wire() {
   $('#audInt').addEventListener('click', () => { UI.customer = false; saveUI(); render(); });
   $('#audCust').addEventListener('click', () => { UI.customer = true; saveUI(); render(); });
   $('#btnRefresh').addEventListener('click', () => refreshData());
-  const pop = $('#menuPop');
-  $('#btnMenu').addEventListener('click', e => { e.stopPropagation(); pop.classList.toggle('open'); });
-  document.addEventListener('click', e => { if (!pop.contains(e.target)) pop.classList.remove('open'); });
-  $('#fileInput').addEventListener('change', e => { pop.classList.remove('open'); importFile(e.target.files[0]); e.target.value = ''; });
-  $('#btnExport').addEventListener('click', () => { pop.classList.remove('open'); exportCSV(); });
-  $('#btnPrint').addEventListener('click', () => { pop.classList.remove('open'); window.print(); });
-  $('#autoRefreshSelect').addEventListener('change', e => setAutoRefresh(+e.target.value));
-  $('#btnClear').addEventListener('click', () => {
-    pop.classList.remove('open');
-    if (!confirm('Clear cached project data and saved view settings from this browser?')) return;
-    [CONFIG.dataKey, CONFIG.updatedKey, CONFIG.uiKey, 'tillman-project-data'].forEach(k => store.del(k));
-    DATA = []; UI = { tab: UI.tab, customer: false, f: {}, sort: { key: 'assigned', dir: 1 }, page: 1, pageSize: 25, refresh: 0 };
-    buildFilterOptions(); applyFilters(); updateSync(); showAlert('Cache cleared. Use Refresh or Import to load data.', 'ok', 4000);
-  });
+  $('#btnExport').addEventListener('click', exportCSV);
+  $('#btnPrint').addEventListener('click', () => window.print());
   $('#tbl thead').addEventListener('click', e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k; UI.sort = { key: k, dir: UI.sort.key === k ? -UI.sort.dir : 1 }; saveUI(); renderRegister(); });
   $('#pageSize').addEventListener('change', e => { UI.pageSize = +e.target.value; UI.page = 1; saveUI(); renderRegister(); });
   $('#prev').addEventListener('click', () => { UI.page--; renderRegister(); });
   $('#next').addEventListener('click', () => { UI.page++; renderRegister(); });
-  // drag & drop import
-  const drop = $('#drop'); let depth = 0;
-  window.addEventListener('dragenter', e => { if ([...(e.dataTransfer.types || [])].includes('Files')) { depth++; drop.classList.add('show'); } });
-  window.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) drop.classList.remove('show'); });
-  window.addEventListener('dragover', e => e.preventDefault());
-  window.addEventListener('drop', e => { e.preventDefault(); depth = 0; drop.classList.remove('show'); if (e.dataTransfer.files[0]) importFile(e.dataTransfer.files[0]); });
 }
 
 /* ---------- init ---------- */
@@ -1060,16 +1001,15 @@ async function init() {
   if (typeof Chart === 'undefined' || typeof XLSX === 'undefined') { if ((init.n = (init.n || 0) + 1) < 100) return setTimeout(init, 100); showAlert('Chart or Excel libraries failed to load. Check the network connection.', 'err'); }
   if (typeof Chart !== 'undefined') chartDefaults();
   const savedUI = store.get(CONFIG.uiKey); if (savedUI) UI = Object.assign(UI, savedUI, { page: 1 });
-  $('#pageSize').value = String(UI.pageSize); $('#autoRefreshSelect').value = String(UI.refresh || 0);
+  $('#pageSize').value = String(UI.pageSize);
   wire();
   $('.tabs-inner').insertAdjacentHTML('beforeend', '<span class="tab-ink" id="tabInk"></span>');
   window.addEventListener('resize', moveInk);
   const cached = store.get(CONFIG.dataKey);
   if (cached && Array.isArray(cached.rows)) DATA = cached.rows;
   buildFilterOptions(); switchTab(UI.tab); applyFilters(); updateSync(cached && cached.meta);
-  setAutoRefresh(UI.refresh || 0);
   await refreshData(true);
-  if (!DATA.length) showAlert('No project data loaded. Use Refresh, or Data › Import to load the Tillman workbook.', 'err');
+  if (!DATA.length) showAlert('No project data loaded. Use Refresh to try again.', 'err');
 }
 document.addEventListener('DOMContentLoaded', init);
 
