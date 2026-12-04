@@ -189,6 +189,96 @@ footer{color:var(--ink-3);font-size:12px;margin-top:22px;display:flex;gap:8px;fl
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .print-head{display:none}
+
+/* ================= Motion ================= */
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(127,209,139,.55)}70%{box-shadow:0 0 0 8px rgba(127,209,139,0)}100%{box-shadow:0 0 0 0 rgba(127,209,139,0)}}
+@keyframes pulseWarn{0%{box-shadow:0 0 0 0 rgba(242,201,76,.6)}70%{box-shadow:0 0 0 8px rgba(242,201,76,0)}100%{box-shadow:0 0 0 0 rgba(242,201,76,0)}}
+@keyframes shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+
+/* sync light breathes */
+.dot{animation:pulse 2.4s infinite}
+.dot.stale{animation:pulseWarn 2.4s infinite}
+.dot.none{animation:none}
+
+/* entrance: everything in the active tab rises in, staggered */
+.tabpanel.on .kpi,.tabpanel.on .panel{animation:rise .5s var(--ease) both}
+.tabpanel.on .kpi:nth-child(2){animation-delay:.05s}.tabpanel.on .kpi:nth-child(3){animation-delay:.1s}
+.tabpanel.on .kpi:nth-child(4){animation-delay:.15s}.tabpanel.on .kpi:nth-child(5){animation-delay:.2s}
+.tabpanel.on .kpi:nth-child(6){animation-delay:.25s}
+.tabpanel.on .grid2 .panel:nth-child(1){animation-delay:.12s}.tabpanel.on .grid2 .panel:nth-child(2){animation-delay:.18s}
+.tabpanel.on .grid2 .panel:nth-child(3){animation-delay:.24s}.tabpanel.on .grid2 .panel:nth-child(4){animation-delay:.3s}
+.tabpanel.on .grid2 .panel:nth-child(5){animation-delay:.3s}
+.tabpanel.on > .panel{animation-delay:.34s}
+
+/* KPI cards: lift, glow, accent bar widens, sheen sweeps across */
+.kpi{transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s;cursor:default}
+.kpi::before{transition:width .3s var(--ease)}
+.kpi::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(31,125,192,.08) 50%,transparent 60%);background-size:200% 100%;background-position:-200% 0;pointer-events:none;opacity:0}
+.kpi:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(31,56,100,.16);border-color:#c5d6ea}
+.kpi:hover::before{width:7px}
+.kpi:hover::after{opacity:1;animation:shimmer .9s var(--ease) forwards}
+.kpi:hover .value{color:var(--blue)}
+.kpi .value{transition:color .25s}
+.meter i{transform-origin:left;animation:grow 1.1s var(--ease) .2s both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* panels */
+.panel{transition:box-shadow .25s var(--ease),border-color .25s,transform .25s var(--ease)}
+.grid2 .panel:hover{box-shadow:0 10px 26px rgba(31,56,100,.12);border-color:#c5d6ea;transform:translateY(-2px)}
+.panel h2{position:relative;display:inline-block}
+.panel h2::after{content:"";position:absolute;left:0;bottom:-3px;height:2px;width:0;background:var(--blue);transition:width .35s var(--ease)}
+.panel:hover h2::after{width:100%}
+.caption{transition:color .2s}
+.panel:hover .caption{color:var(--ink)}
+
+/* tabs: sliding underline */
+.tabs-inner{position:relative}
+.tab{border-bottom-color:transparent!important;transition:color .2s}
+.tab-ink{position:absolute;bottom:0;height:3px;background:var(--blue);border-radius:3px 3px 0 0;transition:left .35s var(--ease),width .35s var(--ease)}
+.tab .cnt{transition:transform .3s var(--ease),background .3s}
+.tab .cnt.bump{transform:scale(1.3);background:var(--blue);color:#fff}
+
+/* buttons */
+.abtn,.fbtn,.pager button,.seg button{transition:background .2s,border-color .2s,transform .12s,color .2s}
+.abtn:active,.fbtn:active,.pager button:active{transform:scale(.96)}
+.fbtn:hover{background:var(--blue-soft)}
+#btnRefresh.loading svg{animation:spin .8s linear infinite}
+#btnRefresh svg{transition:transform .4s var(--ease)}
+#btnRefresh:hover svg{transform:rotate(-90deg)}
+.menu-pop.open{animation:slideIn .18s var(--ease)}
+.alert.show{animation:slideIn .3s var(--ease)}
+.chip{animation:popIn .22s var(--ease)}
+.chip button{transition:transform .15s}
+.chip button:hover{transform:scale(1.3)}
+
+/* inputs */
+.filters input,.filters select{transition:border-color .2s,box-shadow .2s}
+.filters input:focus,.filters select:focus{box-shadow:0 0 0 3px rgba(31,125,192,.15)}
+
+/* tables */
+tbody tr{transition:background .15s}
+tbody tr td{transition:background .15s}
+#tbl tbody tr,.mini tbody tr{animation:rise .35s var(--ease) both}
+#tbl tbody tr:hover td:first-child,.mini tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+.pill{transition:transform .15s var(--ease),box-shadow .15s}
+tr:hover .pill{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.pbar .trk i{transform-origin:left;animation:grow .9s var(--ease) both}
+th{transition:background .2s}
+th:hover{background:var(--navy-2)}
+.kpi .value.flash{animation:popIn .35s var(--ease)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media print{
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .tab-ink{display:none}
+}
 </style>
 </head>
 <body>
@@ -541,7 +631,7 @@ function applyFilters() {
   if (q) chips.unshift(`<span class="chip">Search: “${esc(UI.f.q)}”<button data-k="q" aria-label="Remove">×</button></span>`);
   $('#chips').innerHTML = chips.join('');
   $('#count').textContent = `${fmtInt(FILTERED.length)} of ${fmtInt(DATA.length)} projects`;
-  $('#tabCount').textContent = fmtInt(FILTERED.length);
+  const tc = $('#tabCount'); if (tc.textContent !== fmtInt(FILTERED.length)) { tc.textContent = fmtInt(FILTERED.length); tc.classList.add('bump'); setTimeout(() => tc.classList.remove('bump'), 300); }
   const pf = FILTERS.filter(f => UI.f[f.key]).map(f => `${f.label}: ${UI.f[f.key]}`); if (q) pf.push(`Search: ${UI.f.q}`);
   $('#printFilters').textContent = pf.length ? 'Filters — ' + pf.join(' · ') : 'All projects';
   UI.page = 1;
@@ -561,7 +651,13 @@ function chartDefaults() {
   Chart.defaults.plugins.tooltip.backgroundColor = '#1F3864';
   Chart.defaults.plugins.tooltip.padding = 10;
   Chart.defaults.plugins.tooltip.cornerRadius = 6;
-  Chart.defaults.animation.duration = 450;
+  Chart.defaults.animation.duration = REDUCED ? 0 : 900;
+  Chart.defaults.animation.easing = 'easeOutQuart';
+  Chart.defaults.animation.delay = c => (c.type === 'data' && c.mode === 'default' && !REDUCED) ? Math.min(c.dataIndex * 35, 400) : 0;
+  Chart.defaults.hover.mode = 'nearest'; Chart.defaults.hover.intersect = true;
+  Chart.defaults.elements.bar.hoverBorderWidth = 2;
+  Chart.defaults.elements.bar.hoverBorderColor = '#1F3864';
+  Chart.defaults.plugins.tooltip.animation = { duration: 150 };
   Chart.defaults.maintainAspectRatio = false;
   Chart.defaults.datasets.bar.borderRadius = 4;
   Chart.defaults.datasets.bar.maxBarThickness = 28;
@@ -581,11 +677,35 @@ const hbar = (labels, datasets, opts = {}) => ({
 });
 const noData = (capId) => { $('#' + capId).textContent = 'No projects match the current filters.'; };
 
+/* ---------- motion helpers ---------- */
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el) {
+  const txt = el.dataset.final; const m = /^([^\d-]*)(-?[\d,]*\.?\d+)(.*)$/.exec(txt);
+  if (!m || REDUCED) { el.textContent = txt; return; }
+  const [, pre, numS, suf] = m; const target = parseFloat(numS.replace(/,/g, ''));
+  const dec = (numS.split('.')[1] || '').length, comma = numS.includes(',') || target >= 1000;
+  const from = parseFloat(el.dataset.prev || '0') || 0; el.dataset.prev = target;
+  if (from === target) { el.textContent = txt; return; }
+  const t0 = performance.now(), dur = 900;
+  const fmt = v => pre + (comma ? v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec)) + suf;
+  (function step(now) {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+    el.textContent = p < 1 ? fmt(from + (target - from) * e) : txt;
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+const prevKpi = {};
+function moveInk() {
+  const on = $('.tab.on'), ink = $('#tabInk'); if (!on || !ink) return;
+  ink.style.left = on.offsetLeft + 'px'; ink.style.width = on.offsetWidth + 'px';
+}
+
 /* ---------- KPI renderer ---------- */
 function kpis(el, items) {
   $(el).innerHTML = items.filter(Boolean).map(k => `
-    <div class="kpi ${k.cls || ''}"><div class="label">${k.label}</div><div class="value">${k.value}</div>
+    <div class="kpi ${k.cls || ''}"><div class="label">${k.label}</div><div class="value" data-final="${esc(k.value)}">${k.value}</div>
     ${k.note ? `<div class="note">${k.note}</div>` : ''}${k.meter !== undefined ? `<div class="meter"><i style="width:${Math.min(100, k.meter)}%"></i></div>` : ''}</div>`).join('');
+  $$(el + ' .value').forEach((v, i) => { const key = el + i; v.dataset.prev = prevKpi[key] || 0; countUp(v); prevKpi[key] = v.dataset.prev; });
 }
 
 /* ---------- render ---------- */
@@ -858,7 +978,7 @@ function updateSync(meta) {
 
 /* ---------- load / refresh ---------- */
 async function refreshData(silent) {
-  const btn = $('#btnRefresh'); btn.disabled = true; btn.style.opacity = .6;
+  const btn = $('#btnRefresh'); btn.disabled = true; btn.classList.add('loading');
   try {
     const { rows, source, modified } = await loadFromServer();
     DATA = rows; const meta = { source, modified }; persist(meta);
@@ -867,7 +987,7 @@ async function refreshData(silent) {
   } catch (e) {
     console.warn(e);
     if (!silent) showAlert('Could not load the data file: ' + e.message + (DATA.length ? ' Showing cached data.' : ''), DATA.length ? 'warn' : 'err');
-  } finally { btn.disabled = false; btn.style.opacity = 1; }
+  } finally { btn.disabled = false; btn.classList.remove('loading'); }
 }
 async function importFile(file) {
   if (!file) return;
@@ -897,6 +1017,7 @@ function switchTab(t) {
   $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
   $$('.tabpanel').forEach(p => p.classList.toggle('on', p.id === 'tab-' + UI.tab));
   $('#pageTitle').textContent = TITLES[UI.tab];
+  moveInk();
   render();
 }
 function wire() {
@@ -941,6 +1062,8 @@ async function init() {
   const savedUI = store.get(CONFIG.uiKey); if (savedUI) UI = Object.assign(UI, savedUI, { page: 1 });
   $('#pageSize').value = String(UI.pageSize); $('#autoRefreshSelect').value = String(UI.refresh || 0);
   wire();
+  $('.tabs-inner').insertAdjacentHTML('beforeend', '<span class="tab-ink" id="tabInk"></span>');
+  window.addEventListener('resize', moveInk);
   const cached = store.get(CONFIG.dataKey);
   if (cached && Array.isArray(cached.rows)) DATA = cached.rows;
   buildFilterOptions(); switchTab(UI.tab); applyFilters(); updateSync(cached && cached.meta);
